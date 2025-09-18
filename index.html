@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bách khoa toàn thư Tim Bẩm Sinh Nhi Khoa</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8; /* Light blue-gray background */
+        }
+        .table-container {
+            position: relative; 
+            z-index: 1; /* Content is on layer 1 */
+            transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .table-container.hidden {
+            opacity: 0;
+            transform: translateY(20px);
+            display: none;
+        }
+        .filter-btn {
+            transition: all 0.3s ease;
+        }
+        .filter-btn.active {
+            background-color: #1d4ed8; /* Darker blue for active state */
+            color: white;
+            box-shadow: 0 4px 14px 0 rgba(0, 118, 255, 0.39);
+        }
+        .animated-entry {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: slideInUp 0.6s forwards;
+        }
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .table-responsive {
+            display: block;
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        thead th {
+            background-color: #e2e8f0; /* Lighter gray for header */
+        }
+        .highlight {
+            background-color: #dbeafe; /* Light blue highlight for key terms */
+            padding: 2px 4px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+        .details-list {
+            list-style-position: inside;
+            padding-left: 0;
+        }
+        .details-list li {
+            padding-left: 1em;
+            text-indent: -1em;
+        }
+        .details-list li::before {
+            content: '• ';
+            color: #3b82f6; /* Blue bullet point */
+            padding-right: 8px;
+        }
+        #watermark {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-45deg);
+            font-size: 10vw; /* Responsive font size */
+            color: rgba(0, 0, 0, 0.05); /* Light gray, very low opacity */
+            font-weight: 800;
+            z-index: 10; /* In front of the content */
+            pointer-events: none; /* Allows clicking through the watermark */
+            text-transform: uppercase;
+            white-space: nowrap;
+            letter-spacing: 0.1em;
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <div id="watermark">TEAMDRCAT</div>
+
+    <div class="container mx-auto px-4 py-8 md:py-12">
+        <!-- Header -->
+        <header class="text-center mb-8 md:mb-12 animated-entry">
+            <div class="flex justify-center items-center gap-4">
+                <svg class="w-12 h-12 text-blue-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
+                </svg>
+                <div>
+                    <h1 class="text-3xl md:text-5xl font-bold text-gray-900">Bách khoa toàn thư Tim Bẩm Sinh</h1>
+                    <p class="text-sm md:text-base text-gray-500 mt-3 italic">Dữ liệu được biên soạn và tổng hợp bởi TEAMDRCAT dựa trên kiến thức chuẩn Y Hà Nội và các hướng dẫn Y Khoa cập nhật</p>
+                </div>
+            </div>
+        </header>
+
+        <!-- Filter Buttons -->
+        <div id="filter-container" class="flex flex-wrap justify-center gap-2 md:gap-4 mb-8 animated-entry" style="animation-delay: 0.2s;">
+            <button class="filter-btn active px-4 py-2 text-sm md:text-base font-semibold bg-white text-blue-600 rounded-full shadow-md hover:bg-blue-50" data-filter="all">Tất cả</button>
+            <button class="filter-btn px-4 py-2 text-sm md:text-base font-semibold bg-white text-blue-600 rounded-full shadow-md hover:bg-blue-50" data-filter="shunt">Không Tím (Shunt T-P)</button>
+            <button class="filter-btn px-4 py-2 text-sm md:text-base font-semibold bg-white text-blue-600 rounded-full shadow-md hover:bg-blue-50" data-filter="obstruction">Không Tím (Cản trở)</button>
+            <button class="filter-btn px-4 py-2 text-sm md:text-base font-semibold bg-white text-blue-600 rounded-full shadow-md hover:bg-blue-50" data-filter="cyanotic">Có Tím</button>
+        </div>
+
+        <!-- Tables Section -->
+        <main id="tables-section" class="animated-entry" style="animation-delay: 0.4s;">
+
+            <!-- Table 1: Shunt Trái - Phải -->
+            <div id="shunt" class="table-container bg-white rounded-lg shadow-xl overflow-hidden mb-8">
+                <h2 class="text-xl md:text-2xl font-bold text-gray-900 p-4 md:p-6 bg-blue-100 border-b-2 border-blue-200">I. Tim Bẩm Sinh Không Tím, Nhiều Máu Lên Phổi (Shunt Trái-Phải)</h2>
+                <div class="table-responsive">
+                    <table class="min-w-full text-sm">
+                        <thead class="bg-gray-100">
+                            <tr>
+                                <th class="p-4 font-semibold text-left">Bệnh lý</th>
+                                <th class="p-4 font-semibold text-left">Phân loại & Tỷ lệ</th>
+                                <th class="p-4 font-semibold text-left">Sinh lý bệnh</th>
+                                <th class="p-4 font-semibold text-left">Triệu chứng lâm sàng</th>
+                                <th class="p-4 font-semibold text-left">Cận lâm sàng</th>
+                                <th class="p-4 font-semibold text-left">Diễn tiến & Biến chứng</th>
+                                <th class="p-4 font-semibold text-left">Điều trị</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200">
+                            <!-- Ventricular Septal Defect (VSD) -->
+                            <tr class="hover:bg-gray-50">
+                                <td class="p-4 font-bold text-blue-700">Thông liên thất (VSD)</td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>TBS không tím, Shunt T-P.</li>
+                                        <li><strong>Hay gặp nhất</strong>, 25-35% TBS.</li>
+                                        <li>Giải phẫu: Phần màng (70%), phần cơ, phần phễu, phần buồng nhận.</li>
+                                    </ul>
+                                </td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>Shunt T-P trong thì tâm thu.</li>
+                                        <li>Tăng lưu lượng máu lên phổi (tăng Qp), gây ứ huyết phổi.</li>
+                                        <li><span class="highlight">Quá tải thể tích thất trái và nhĩ trái</span>.</li>
+                                    </ul>
+                                </td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>Lỗ lớn: Suy tim sung huyết sau 6-8 tuần (thở nhanh, bú mệt, vã mồ hôi, chậm lớn, viêm phổi tái diễn).</li>
+                                        <li>Nghe tim: Thổi <span class="highlight">toàn thì</span>, thô ráp, ≥3/6 ở KLS III-IV trái, lan nan hoa.</li>
+                                    </ul>
+                                </td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>X-quang: Tim to (thất trái), cung ĐMP phồng, tăng tuần hoàn phổi.</li>
+                                        <li>ECG: Dày thất trái, giãn nhĩ trái.</li>
+                                        <li>Siêu âm: Chẩn đoán xác định.</li>
+                                    </ul>
+                                </td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>Lỗ nhỏ có thể <span class="highlight">tự bít</span>.</li>
+                                        <li>Lỗ lớn -> <span class="highlight">Hội chứng Eisenmenger</span>.</li>
+                                        <li>Biến chứng: VNTMNK (bệnh Osler), suy dinh dưỡng.</li>
+                                    </ul>
+                                </td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>Nội khoa: Lợi tiểu, Ức chế men chuyển.</li>
+                                        <li>Can thiệp: Bít dù qua da.</li>
+                                        <li>Phẫu thuật: Vá lỗ thông. Tạm thời: Thắt ĐMP (PA Banding).</li>
+                                    </ul>
+                                </td>
+                            </tr>
+                            <!-- Atrial Septal Defect (ASD) -->
+                            <tr class="hover:bg-gray-50">
+                                <td class="p-4 font-bold text-blue-700">Thông liên nhĩ (ASD)</td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>TBS không tím, Shunt T-P.</li>
+                                        <li>Tỷ lệ 6-10% TBS.</li>
+                                        <li>Giải phẫu: Lỗ thứ phát (phổ biến nhất).</li>
+                                    </ul>
+                                </td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>Shunt T-P ở tầng nhĩ.</li>
+                                        <li>Tăng lưu lượng máu lên phổi.</li>
+                                        <li><span class="highlight">Quá tải thể tích thất phải và nhĩ phải</span>.</li>
+                                    </ul>
+                                </td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>Thường không triệu chứng đến tuổi trưởng thành.</li>
+                                        <li>Nghe tim: <span class="highlight">T2 tách đôi cố định</span> (kinh điển). Thổi tâm thu tống máu 2-3/6 ở KLS II trái.</li>
+                                    </ul>
+                                </td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>X-quang: Tim to vừa (do tim phải), cung ĐMP phồng.</li>
+                                        <li>ECG: Trục phải, <span class="highlight">block nhánh phải không hoàn toàn (rSR' ở V1)</span>.</li>
+                                        <li>Siêu âm: Thấy rõ lỗ thông.</li>
+                                    </ul>
+                                </td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>Lỗ nhỏ có thể tự đóng.</li>
+                                        <li>Biến chứng muộn: Suy tim phải, tăng áp ĐMP, <span class="highlight">loạn nhịp nhĩ (rung nhĩ)</span>, đột quỵ nghịch thường.</li>
+                                    </ul>
+                                </td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>Can thiệp: <span class="highlight">Bít dù qua da</span> là lựa chọn hàng đầu.</li>
+                                        <li>Phẫu thuật: Vá lỗ thông khi không bít dù được.</li>
+                                    </ul>
+                                </td>
+                            </tr>
+                             <!-- Patent Ductus Arteriosus (PDA) -->
+                            <tr class="hover:bg-gray-50">
+                                <td class="p-4 font-bold text-blue-700">Còn ống động mạch (PDA)</td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>TBS không tím, Shunt T-P.</li>
+                                        <li>Tỷ lệ 5-10% TBS, phổ biến ở trẻ sinh non.</li>
+                                    </ul>
+                                </td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>Shunt T-P từ ĐMC sang ĐMP.</li>
+                                        <li><span class="highlight">Quá tải thể tích thất trái và nhĩ trái</span>.</li>
+                                        <li>Áp lực mạch rộng.</li>
+                                    </ul>
+                                </td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>Khám: <span class="highlight">Mạch nảy mạnh, chìm sâu</span>.</li>
+                                        <li>Nghe tim: <span class="highlight">Thổi liên tục như "máy xay"</span> ở KLS II trái.</li>
+                                    </ul>
+                                </td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>X-quang: Tim to (tim trái), cung ĐMP phồng.</li>
+                                        <li>ECG: Dày thất trái, giãn nhĩ trái.</li>
+                                        <li>Siêu âm: Thấy rõ PDA.</li>
+                                    </ul>
+                                </td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>Biến chứng: VNTMNK (nguy cơ cao), tăng áp ĐMP.</li>
+                                        <li>Ở trẻ non: Viêm ruột hoại tử (NEC).</li>
+                                    </ul>
+                                </td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>Trẻ non: Đóng bằng thuốc (Indomethacin, Ibuprofen).</li>
+                                        <li>Can thiệp: <span class="highlight">Bít ống bằng dụng cụ qua da</span>.</li>
+                                        <li>Phẫu thuật: Thắt/cắt ống.</li>
+                                    </ul>
+                                </td>
+                            </tr>
+                            <!-- Atrioventricular Septal Defect (AVSD) -->
+                            <tr class="hover:bg-gray-50">
+                                <td class="p-4 font-bold text-blue-700">Thông sàn nhĩ thất (AVSD)</td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>TBS không tím, Shunt T-P.</li>
+                                        <li>Phổ biến ở <strong>Hội chứng Down</strong>.</li>
+                                        <li>Thể: Toàn bộ hoặc Bán phần.</li>
+                                    </ul>
+                                </td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>Shunt T-P lớn ở cả tầng nhĩ và thất.</li>
+                                        <li>Hở van nhĩ-thất chung -> Quá tải thể tích nặng.</li>
+                                    </ul>
+                                </td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>Thể toàn bộ: <span class="highlight">Suy tim nặng, sớm (1-2 tháng tuổi)</span>.</li>
+                                        <li>Nghe tim: Nhiều tiếng thổi phức tạp.</li>
+                                    </ul>
+                                </td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>X-quang: Tim rất to toàn bộ.</li>
+                                        <li>ECG: <span class="highlight">Trục lệch trái hoặc Tây-Bắc</span> (rất đặc trưng).</li>
+                                        <li>Siêu âm: Chẩn đoán xác định.</li>
+                                    </ul>
+                                </td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>Diễn tiến nhanh đến <strong>tăng áp ĐMP cố định sớm</strong>.</li>
+                                    </ul>
+                                </td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>Phẫu thuật: Sửa chữa toàn bộ, thời điểm <strong>rất sớm (3-6 tháng tuổi)</strong>.</li>
+                                    </ul>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Table 2: Cản trở dòng máu -->
+            <div id="obstruction" class="table-container bg-white rounded-lg shadow-xl overflow-hidden mb-8">
+                 <h2 class="text-xl md:text-2xl font-bold text-gray-900 p-4 md:p-6 bg-green-100 border-b-2 border-green-200">II. Tim Bẩm Sinh Không Tím, Có Cản Trở Dòng Máu</h2>
+                <div class="table-responsive">
+                    <table class="min-w-full text-sm">
+                        <thead class="bg-gray-100">
+                             <tr>
+                                <th class="p-4 font-semibold text-left">Bệnh lý</th>
+                                <th class="p-4 font-semibold text-left">Phân loại & Tỷ lệ</th>
+                                <th class="p-4 font-semibold text-left">Sinh lý bệnh</th>
+                                <th class="p-4 font-semibold text-left">Triệu chứng lâm sàng</th>
+                                <th class="p-4 font-semibold text-left">Cận lâm sàng</th>
+                                <th class="p-4 font-semibold text-left">Diễn tiến & Biến chứng</th>
+                                <th class="p-4 font-semibold text-left">Điều trị</th>
+                            </tr>
+                        </thead>
+                         <tbody class="divide-y divide-gray-200">
+                            <!-- Coarctation of the Aorta (CoA) -->
+                            <tr class="hover:bg-gray-50">
+                                <td class="p-4 font-bold text-green-700">Hẹp eo động mạch chủ (CoA)</td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>TBS không tím, tắc nghẽn.</li>
+                                        <li>Tỷ lệ 5-10% TBS.</li>
+                                        <li>Phối hợp <strong>van ĐMC 2 lá van (>50%)</strong>.</li>
+                                    </ul>
+                                </td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>Cản trở dòng máu ra ĐMC.</li>
+                                        <li><span class="highlight">Quá tải áp lực thất trái</span>.</li>
+                                        <li>Tăng HA chi trên, giảm HA chi dưới.</li>
+                                    </ul>
+                                </td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>Sơ sinh: Sốc tim khi PDA đóng.</li>
+                                        <li>Trẻ lớn: Phát hiện do tăng HA.</li>
+                                        <li>Khám: <span class="highlight">Mạch bẹn yếu/mất</span>, <strong>HA chi trên > chi dưới</strong>.</li>
+                                    </ul>
+                                </td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>X-quang: <strong>Dấu hiệu khuyết sườn</strong> (trẻ lớn).</li>
+                                        <li>ECG: Dày thất trái.</li>
+                                        <li>CT/MRI: Đánh giá toàn bộ cung ĐMC.</li>
+                                    </ul>
+                                </td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>Biến chứng của tăng HA: <strong>xuất huyết não do vỡ phình mạch</strong>, bóc tách ĐMC, suy tim.</li>
+                                    </ul>
+                                </td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>Sơ sinh: Cấp cứu truyền <strong>PGE1</strong>.</li>
+                                        <li>Phẫu thuật: Cắt nối tận-tận.</li>
+                                        <li>Can thiệp: Nong bóng/đặt stent (trẻ lớn).</li>
+                                    </ul>
+                                </td>
+                            </tr>
+                            <!-- Pulmonary Stenosis (PS) -->
+                            <tr class="hover:bg-gray-50">
+                                <td class="p-4 font-bold text-green-700">Hẹp van động mạch phổi (PS)</td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>TBS không tím, tắc nghẽn.</li>
+                                        <li>Tỷ lệ 5-10% TBS.</li>
+                                        <li>Thể tại van là phổ biến nhất.</li>
+                                    </ul>
+                                </td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>Cản trở dòng máu từ thất phải lên ĐMP.</li>
+                                        <li><span class="highlight">Quá tải áp lực thất phải</span>.</li>
+                                    </ul>
+                                </td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>Nghe tim: <span class="highlight">Click tống máu</span> ở KLS II trái. Thổi tâm thu tống máu, dạng phụt, lan ra lưng.</li>
+                                    </ul>
+                                </td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>X-quang: <strong>Giãn sau hẹp của thân ĐMP</strong>.</li>
+                                        <li>ECG: Trục phải, dày thất phải.</li>
+                                        <li>Siêu âm: Đo chênh áp để phân độ.</li>
+                                    </ul>
+                                </td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>Thể nặng có thể tiến triển đến suy tim phải.</li>
+                                    </ul>
+                                </td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>Can thiệp: <span class="highlight">Nong van ĐMP bằng bóng qua da</span> là lựa chọn hàng đầu.</li>
+                                    </ul>
+                                </td>
+                            </tr>
+                            <!-- Aortic Stenosis (AS) -->
+                            <tr class="hover:bg-gray-50">
+                                <td class="p-4 font-bold text-green-700">Hẹp van động mạch chủ (AS)</td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>TBS không tím, tắc nghẽn.</li>
+                                        <li>Tỷ lệ 4-7% TBS.</li>
+                                    </ul>
+                                </td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>Cản trở dòng máu từ thất trái ra ĐMC.</li>
+                                        <li><span class="highlight">Quá tải áp lực thất trái</span>.</li>
+                                    </ul>
+                                </td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>Triệu chứng 3M: Mệt, ngất, đau ngực khi gắng sức.</li>
+                                        <li>Nghe tim: <strong>Click tống máu</strong> ở đáy tim. Thổi tâm thu tống máu ở KLS II phải, <strong>lan lên cổ</strong>.</li>
+                                    </ul>
+                                </td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>X-quang: Giãn sau hẹp của ĐMC lên.</li>
+                                        <li>ECG: Dày thất trái.</li>
+                                        <li>Siêu âm: Đo chênh áp để phân độ.</li>
+                                    </ul>
+                                </td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>Có xu hướng tiến triển nặng dần.</li>
+                                        <li>Biến chứng: Suy tim, <strong>đột tử do tim</strong> khi gắng sức.</li>
+                                    </ul>
+                                </td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>Can thiệp: Nong van ĐMC bằng bóng qua da.</li>
+                                        <li>Phẫu thuật: Sửa/thay van (phẫu thuật Ross).</li>
+                                    </ul>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Table 3: Có Tím -->
+            <div id="cyanotic" class="table-container bg-white rounded-lg shadow-xl overflow-hidden mb-8">
+                <h2 class="text-xl md:text-2xl font-bold text-gray-900 p-4 md:p-6 bg-purple-100 border-b-2 border-purple-200">III. Tim Bẩm Sinh Có Tím</h2>
+                <div class="table-responsive">
+                    <table class="min-w-full text-sm">
+                        <thead class="bg-gray-100">
+                             <tr>
+                                <th class="p-4 font-semibold text-left">Bệnh lý</th>
+                                <th class="p-4 font-semibold text-left">Phân loại & Tỷ lệ</th>
+                                <th class="p-4 font-semibold text-left">Đặc điểm chính</th>
+                                <th class="p-4 font-semibold text-left">Cận lâm sàng đặc trưng</th>
+                                <th class="p-4 font-semibold text-left">Diễn tiến & Biến chứng</th>
+                                <th class="p-4 font-semibold text-left">Điều trị</th>
+                            </tr>
+                        </thead>
+                         <tbody class="divide-y divide-gray-200">
+                            <!-- Tetralogy of Fallot (TOF) -->
+                            <tr class="hover:bg-gray-50">
+                                <td class="p-4 font-bold text-purple-700">Tứ chứng Fallot (TOF)</td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>TBS tím, <strong>ít máu lên phổi</strong>.</li>
+                                        <li>TBS tím <strong>hay gặp nhất</strong>, 5-10% TBS.</li>
+                                    </ul>
+                                </td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>4 tổn thương (VSD, hẹp ĐMP, ĐMC cưỡi ngựa, dày thất phải).</li>
+                                        <li>Tím tăng khi gắng sức, <strong>cơn tím thiếu oxy</strong>, dấu hiệu <strong>ngồi xổm</strong>.</li>
+                                        <li>Nghe: Thổi tâm thu tống máu do hẹp ĐMP.</li>
+                                    </ul>
+                                </td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>X-quang: Tim hình <strong>chiếc hia</strong>, phổi sáng.</li>
+                                        <li>ECG: Dày thất phải, trục phải.</li>
+                                    </ul>
+                                </td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>Biến chứng: Áp xe não, đột quỵ do đa hồng cầu, VNTMNK.</li>
+                                    </ul>
+                                </td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>Tạm thời: Shunt Blalock-Taussig.</li>
+                                        <li>Triệt để: Vá VSD, giải tỏa hẹp đường ra thất phải (thường lúc 3-6 tháng).</li>
+                                    </ul>
+                                </td>
+                            </tr>
+                            <!-- Transposition of the Great Arteries (TGA) -->
+                            <tr class="hover:bg-gray-50">
+                                <td class="p-4 font-bold text-purple-700">Chuyển vị đại động mạch (TGA)</td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>TBS tím, <strong>nhiều máu lên phổi</strong>.</li>
+                                        <li>Tỷ lệ 3-5% TBS.</li>
+                                    </ul>
+                                </td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>2 vòng tuần hoàn song song, cần <strong>trộn máu</strong> để sống.</li>
+                                        <li>Tím nặng, <strong>xuất hiện rất sớm</strong>, không đáp ứng oxy.</li>
+                                        <li>Nghe: <strong>T2 mạnh, đơn độc</strong>.</li>
+                                    </ul>
+                                </td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>X-quang: Tim hình <strong>quả trứng nằm nghiêng</strong>.</li>
+                                        <li>ECG: Thường bình thường lúc đầu.</li>
+                                    </ul>
+                                </td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>Tử vong nhanh nếu không có trộn máu.</li>
+                                        <li>Suy tim, tăng áp ĐMP nếu có VSD lớn.</li>
+                                    </ul>
+                                </td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>Cấp cứu: <strong>PGE1, Rashkind</strong>.</li>
+                                        <li>Triệt để: Phẫu thuật <strong>Arterial Switch</strong> trong 2 tuần đầu.</li>
+                                    </ul>
+                                </td>
+                            </tr>
+                             <!-- Tricuspid Atresia -->
+                            <tr class="hover:bg-gray-50">
+                                <td class="p-4 font-bold text-purple-700">Teo van ba lá</td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>TBS tím, <strong>ít máu lên phổi</strong>.</li>
+                                        <li>Tỷ lệ 2%.</li>
+                                    </ul>
+                                </td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>Không có van ba lá, thất phải thiểu sản.</li>
+                                        <li>Máu bắt buộc qua ASD/PFO sang tim trái.</li>
+                                        <li>Tuần hoàn phổi phụ thuộc PDA/VSD.</li>
+                                    </ul>
+                                </td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>ECG: <strong>Trục lệch trái và dày thất trái</strong> (rất đặc trưng cho bệnh tim tím).</li>
+                                    </ul>
+                                </td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>Tiên lượng nặng, phụ thuộc vào các luồng thông.</li>
+                                    </ul>
+                                </td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>Phẫu thuật 3 giai đoạn theo hướng <strong>một thất (Fontan)</strong>.</li>
+                                    </ul>
+                                </td>
+                            </tr>
+                            <!-- Ebstein's Anomaly -->
+                            <tr class="hover:bg-gray-50">
+                                <td class="p-4 font-bold text-purple-700">Bệnh Ebstein</td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>TBS tím, <strong>ít máu lên phổi</strong>.</li>
+                                    </ul>
+                                </td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>Van ba lá bám thấp, <strong>nhĩ hóa một phần thất phải</strong>, hở ba lá nặng.</li>
+                                        <li>Nhĩ phải rất lớn. Hay kèm <strong>WPW</strong>.</li>
+                                    </ul>
+                                </td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>X-quang: Bóng tim <strong>rất to, "hình hộp"</strong>.</li>
+                                        <li>ECG: Block nhánh phải, P cao nhọn.</li>
+                                    </ul>
+                                </td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>Suy tim phải, loạn nhịp, đột tử.</li>
+                                    </ul>
+                                </td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>Nội khoa: Điều trị suy tim, loạn nhịp.</li>
+                                        <li>Phẫu thuật: Sửa/thay van ba lá.</li>
+                                    </ul>
+                                </td>
+                            </tr>
+                            <!-- Truncus Arteriosus -->
+                            <tr class="hover:bg-gray-50">
+                                <td class="p-4 font-bold text-purple-700">Thân chung động mạch</td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>TBS tím, <strong>nhiều máu lên phổi</strong>.</li>
+                                        <li>Gặp trong H/C DiGeorge.</li>
+                                    </ul>
+                                </td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>Một thân động mạch duy nhất xuất phát từ tim. Luôn có VSD lớn.</li>
+                                        <li>Trộn máu hoàn toàn. Tăng áp ĐMP rất sớm.</li>
+                                    </ul>
+                                </td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>Siêu âm: Chẩn đoán xác định.</li>
+                                    </ul>
+                                </td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>Suy tim nặng, tăng áp ĐMP cố định sớm.</li>
+                                    </ul>
+                                </td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>Phẫu thuật sửa chữa <strong>(Rastelli)</strong> trong giai đoạn sơ sinh.</li>
+                                    </ul>
+                                </td>
+                            </tr>
+                            <!-- Total Anomalous Pulmonary Venous Return (TAPVR) -->
+                            <tr class="hover:bg-gray-50">
+                                <td class="p-4 font-bold text-purple-700">Bất thường TM phổi về toàn phần (TAPVR)</td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>TBS tím, <strong>nhiều máu lên phổi</strong>.</li>
+                                    </ul>
+                                </td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>Toàn bộ TM phổi đổ về nhĩ phải. Cần có ASD để sống.</li>
+                                        <li><strong>Thể tắc nghẽn</strong>: Tím nặng, suy hô hấp, phù phổi cấp ở sơ sinh.</li>
+                                    </ul>
+                                </td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>X-quang: Thể trên tim có hình <strong>"người tuyết"</strong>. Thể tắc nghẽn: tim không to, phổi mờ.</li>
+                                    </ul>
+                                </td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li>Thể tắc nghẽn tử vong nhanh nếu không cấp cứu.</li>
+                                    </ul>
+                                </td>
+                                <td class="p-4">
+                                    <ul class="details-list">
+                                        <li><strong>Phẫu thuật cấp cứu</strong> (thể tắc nghẽn) để nối lại TM phổi vào nhĩ trái.</li>
+                                    </ul>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const filterButtons = document.querySelectorAll('.filter-btn');
+            const tableContainers = {
+                shunt: document.getElementById('shunt'),
+                obstruction: document.getElementById('obstruction'),
+                cyanotic: document.getElementById('cyanotic')
+            };
+
+            filterButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const filter = button.dataset.filter;
+
+                    // Update button active state
+                    filterButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+
+                    // Show/hide tables
+                    Object.keys(tableContainers).forEach(key => {
+                        const container = tableContainers[key];
+                        if (filter === 'all' || filter === key) {
+                            container.classList.remove('hidden');
+                        } else {
+                            container.classList.add('hidden');
+                        }
+                    });
+                });
+            });
+        });
+    </script>
+</body>
+</html>
+
